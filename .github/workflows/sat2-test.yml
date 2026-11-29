@@ -71,8 +71,8 @@ jobs:
               (OBS_SYNOP_H=$([ $first = 1 ] && echo 222 || echo 30) timeout 540 python cloud_obs.py ../pub https://test.odisha-wx-charts-sat.pages.dev > ../obs.log 2>&1 || echo "obs: failed this time" >> ../obs.log; timeout 120 python cloud_winds.py ../pub https://test.odisha-wx-charts-sat.pages.dev >> ../obs.log 2>&1 || echo "winds: failed this time" >> ../obs.log) &
               first=0
             fi
-            # IMD district stations (IMD city weather): every 30 minutes
-            if [ $(( $(date +%s) - city )) -ge 1790 ]; then
+            # IMD district stations (IMD city weather): every 15 minutes (IMD puts figures up in batches, e.g. 8:50 and 9:50 am)
+            if [ $(( $(date +%s) - city )) -ge 890 ]; then
               city=$(date +%s)
               [ -f ../city.log ] && tail -2 ../city.log
               (timeout 900 python cloud_imdcity.py ../pub https://test.odisha-wx-charts-sat.pages.dev > ../city.log 2>&1 || echo "imdcity: failed this time" >> ../city.log) &
