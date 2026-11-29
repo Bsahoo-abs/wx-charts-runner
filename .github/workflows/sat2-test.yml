@@ -75,7 +75,7 @@ jobs:
             if [ $(( $(date +%s) - city )) -ge 890 ]; then
               city=$(date +%s)
               [ -f ../city.log ] && tail -2 ../city.log
-              (timeout 900 python cloud_imdcity.py ../pub https://test.odisha-wx-charts-sat.pages.dev > ../city.log 2>&1 || echo "imdcity: failed this time" >> ../city.log) &
+              (timeout 900 python cloud_imdcity.py ../pub https://test.odisha-wx-charts-sat.pages.dev > ../city.log 2>&1 || echo "imdcity: failed this time" >> ../city.log; timeout 300 python cloud_mcbbsr.py ../pub https://test.odisha-wx-charts-sat.pages.dev >> ../city.log 2>&1 || echo "mcbbsr: failed this time" >> ../city.log) &
             fi
             python cloud_sat2.py ../pub 480 || echo "::warning title=sat2::failed this time"
             (cd pages_sat && { wrangler pages deploy ../../pub --project-name "$PROJECT" --branch test --commit-dirty=true >/dev/null 2>&1 \
