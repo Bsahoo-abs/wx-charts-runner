@@ -44,3 +44,8 @@ jobs:
           cd code
           python cloud_plan.py --site-url "https://${{ vars.PAGES_PROJECT }}.pages.dev" \
             --models ECMWF,AIFS,GFS,AIGFS,ICON,GEM --watch 30 --dispatch build.yml
+      - name: Line up the next watcher (GitHub's timer often skips these for hours)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml -R "$GITHUB_REPOSITORY" --ref main || echo "::warning title=watch::could not line up the next watcher"
