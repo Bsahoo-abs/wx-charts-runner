@@ -44,6 +44,13 @@ jobs:
           cd code
           python cloud_plan.py --site-url "https://ow-5k4kr1ny9f.${{ vars.PAGES_PROJECT }}.pages.dev" \
             --models ECMWF,AIFS,GFS,AIGFS,ICON,GEM,ECMWF9 --watch 30 --dispatch build-test.yml
+      - name: Keep the station data job going (restart it if no copy is running)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" -w sat2-test.yml -s in_progress -L 5 --json databaseId -q 'length' || echo 1)
+          if [ "${n:-1}" = "0" ]; then echo "station data job not running: starting it"; gh workflow run sat2-test.yml -R "$GITHUB_REPOSITORY" --ref main || true; fi
       - name: Line up the next watcher (GitHub's timer often skips these for hours)
         if: always()
         env:
